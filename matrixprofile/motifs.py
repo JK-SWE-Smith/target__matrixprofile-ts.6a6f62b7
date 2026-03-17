@@ -102,6 +102,7 @@ def motifs(ts, mp, max_motifs=3, radius=2, n_neighbors=None, ex_zone=None):
 
 
 def _applyExclusionZone(prof, idx, zone):
-    start = int(max(0, idx - zone))
-    end = int(idx + zone + 1)
+    """TODO: Implement this function"""
+    start = max(0, idx - zone)
+    end = min(len(prof), idx + zone + 1)
     prof[start:end] = np.inf
