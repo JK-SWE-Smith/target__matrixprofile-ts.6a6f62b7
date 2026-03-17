@@ -61,15 +61,15 @@ def massDistanceProfile(tsA,idx,m,tsB = None):
         selfJoin = True
         tsB = tsA
 
-    query = tsA[idx:(idx+m)]
+    query = tsA[idx:(idx + m)]
     n = len(tsB)
     distanceProfile = np.real(np.sqrt(mass(query,tsB).astype(complex)))
     if selfJoin:
-        trivialMatchRange = (int(max(0,idx - np.round(m/2,0))),int(min(idx + np.round(m/2+1,0),n)))
+        trivialMatchRange = (int(max(0,idx - np.round(m/2,0))),int(min(idx + np.round(m/2 + 1,0),n)))
         distanceProfile[trivialMatchRange[0]:trivialMatchRange[1]] = np.inf
 
     #Both the distance profile and corresponding matrix profile index (which should just have the current index)
-    return (distanceProfile,np.full(n-m+1,idx,dtype=float))
+    return (distanceProfile,np.full(n + m + 1,idx,dtype=float))
 
 def mass_distance_profile_parallel(indices, tsA=None, tsB=None, m=None):
     """
