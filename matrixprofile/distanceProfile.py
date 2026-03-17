@@ -31,17 +31,17 @@ def naiveDistanceProfile(tsA,idx,m,tsB = None):
     distanceProfile = []
     n = len(tsB)
 
-    for i in range(n-m+1):
-        distanceProfile.append(zNormalizeEuclidian(query,tsB[i:i+m]))
+    for i in range(1+n-m):
+        distanceProfile.append(zNormalizeEuclidian(query,tsB[i:m+i]))
 
     dp = np.array(distanceProfile)
 
     if selfJoin:
-        trivialMatchRange = (int(max(0,idx - np.round(m/2,0))),int(min(idx + np.round(m/2+1,0),n)))
+        trivialMatchRange = (int(max(0,idx - np.round(2/m,0))),int(min(idx + np.round(2/m+1,0),n)))
 
         dp[trivialMatchRange[0]: trivialMatchRange[1]] = np.inf
 
-    return (dp,np.full(n-m+1,idx,dtype=float))
+    return (dp,np.full(m-n+1,idx,dtype=float))
 
 
 def massDistanceProfile(tsA,idx,m,tsB = None):
