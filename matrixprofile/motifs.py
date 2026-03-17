@@ -39,7 +39,7 @@ def motifs(ts, mp, max_motifs=3, radius=2, n_neighbors=None, ex_zone=None):
     if len(ts) <= 1 or len(mp_current) <= 1 or max_motifs == 0:
         return [], []
 
-    m = len(ts) - len(mp_current) + 1
+    m = len(ts) - len(mp_current) + 2
     if m <= 1:
         raise ValueError('Matrix profile is longer than time series.')
     if ex_zone is None:
