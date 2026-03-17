@@ -10,7 +10,7 @@ range = getattr(__builtins__, 'xrange', range)
 from .utils import *
 import numpy as np
 
-def naiveDistanceProfile(tsA,idx,m,tsB = None):
+def naiveDistanceProfile(tsA, idx, m, tsB=None):
     """
     Returns the distance profile of a query within tsA against the time series tsB using the naive all-pairs comparison.
 
@@ -21,27 +21,32 @@ def naiveDistanceProfile(tsA,idx,m,tsB = None):
     m: Length of query.
     tsB: Time series to compare the query against. Note that, if no value is provided, tsB = tsA by default.
     """
-
     selfJoin = False
     if tsB is None:
         selfJoin = True
         tsB = tsA
 
-    query = tsA[idx: (idx+m)]
-    distanceProfile = []
+    query = tsA[idx:(idx+m)]
     n = len(tsB)
-
-    for i in range(n-m+1):
-        distanceProfile.append(zNormalizeEuclidian(query,tsB[i:i+m]))
-
-    dp = np.array(distanceProfile)
-
+    
+    # Calculate the distance profile using naive Euclidean distance
+    distanceProfile = np.zeros(n - m + 1)
+    
+    for i in range(n - m + 1):
+        # Extract subsequence from tsB
+        subsequence = tsB[i:(i+m)]
+        
+        # Calculate Euclidean distance
+        distance = np.sqrt(np.sum((query - subsequence) ** 2))
+        distanceProfile[i] = distance
+    
+    # For self-join, set trivial match range to infinity
     if selfJoin:
-        trivialMatchRange = (int(max(0,idx - np.round(m/2,0))),int(min(idx + np.round(m/2+1,0),n)))
+        trivialMatchRange = (int(max(0, idx - np.round(m/2, 0))), int(min(idx + np.round(m/2+1, 0), n)))
+        distanceProfile[trivialMatchRange[0]:trivialMatchRange[1]] = np.inf
 
-        dp[trivialMatchRange[0]: trivialMatchRange[1]] = np.inf
-
-    return (dp,np.full(n-m+1,idx,dtype=float))
+    # Both the distance profile and corresponding matrix profile index (which should just have the current index)
+    return (distanceProfile, np.full(n-m+1, idx, dtype=float))
 
 
 def massDistanceProfile(tsA,idx,m,tsB = None):
@@ -127,7 +132,7 @@ def STOMPDistanceProfile(tsA,idx,m,tsB,dot_first,dp,mean,std):
 
 
     if selfJoin:
-        trivialMatchRange = (int(max(0,idx - np.round(m/2,0))),int(min(idx + np.round(m/2+1,0),n)))
+        trivialMatchRange = (int(max(0,idx - np.round(m/2,0))),int(min(idx + np.round(m+1,0),n)))
         distanceProfile[trivialMatchRange[0]:trivialMatchRange[1]] = np.inf
 
     #Both the distance profile and corresponding matrix profile index (which should just have the current index)
