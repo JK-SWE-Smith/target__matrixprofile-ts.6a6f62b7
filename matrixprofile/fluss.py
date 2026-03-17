@@ -23,7 +23,7 @@ def _idealized_arc_curve(n, x):
     width = n
     c = width / 2
     b = height
-    a = height / (width / 2) ** 2
+    a = -height / (width / 2) ** 2
     y = -(a * (x - c) ** 2) + b
     return y
 
