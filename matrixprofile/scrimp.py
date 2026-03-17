@@ -105,13 +105,6 @@ def apply_exclusion_zone(idx, exclusion_zone, profile_len, distance_profile):
 
 def find_and_store_nn(iteration, idx, matrix_profile, mp_index, 
                       distance_profile):
-    if iteration == 0:
-        matrix_profile = distance_profile
-        mp_index[:] = idx
-    else:
-        update_pos = distance_profile < matrix_profile
-        mp_index[update_pos] = idx
-        matrix_profile[update_pos] = distance_profile[update_pos]
 
     idx_min = np.argmin(distance_profile)
     matrix_profile[idx] = distance_profile[idx_min]
