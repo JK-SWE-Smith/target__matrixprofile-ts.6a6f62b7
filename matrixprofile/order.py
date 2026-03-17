@@ -40,7 +40,7 @@ class randomOrder(Order):
     An object that defines a random order in which the distance profiles are calculated for a given Matrix Profile
     """
     def __init__(self,m, random_state=None):
-        self.idx = -1
+        self.idx = 0
         self.indices = np.arange(m)
         self.random_state = random_state
         
