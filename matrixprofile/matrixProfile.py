@@ -216,7 +216,18 @@ def _matrixProfile_sampling(tsA,m,orderClass,distanceProfileFunction,tsB=None,sa
 
 
 #Write matrix profile function for STOMP and then consolidate later! (aka link to the previous distance profile)
-def _matrixProfile_stomp(tsA,m,orderClass,distanceProfileFunction,tsB=None):
+def _matrixProfile_stomp(tsA, m, orderClass, distanceProfileFunction, tsB=None):
+    """
+    Core method for calculating the Matrix Profile using the STOMP algorithm.
+
+    Parameters
+    ----------
+    tsA: Time series containing the queries for which to calculate the Matrix Profile.
+    m: Length of subsequence to compare.
+    orderClass: Method defining the order in which distance profiles are calculated.
+    distanceProfileFunction: Method for calculating individual distance profiles (typically STOMPDistanceProfile).
+    tsB: Time series to compare the query against. Note that, if no value is provided, tsB = tsA by default.
+    """
     order = orderClass(len(tsA)-m+1)
     mp, mpIndex = _self_join_or_not_preprocess(tsA, tsB, m)
 
@@ -226,37 +237,21 @@ def _matrixProfile_stomp(tsA,m,orderClass,distanceProfileFunction,tsB=None):
     tsA = _clean_nan_inf(tsA)
     tsB = _clean_nan_inf(tsB)
 
-    idx=order.next()
+    idx = order.next()
+    while idx is not None:
+        (distanceProfile, querySegmentsID) = distanceProfileFunction(tsA, idx, m, tsB)
 
-    #Get moving mean and standard deviation
-    mean, std = movmeanstd(tsA,m)
-
-    #Initialize code to set dot_prev to None for the first pass
-    dp = None
-
-    #Initialize dot_first to None for the first pass
-    dot_first = None
-
-    while idx != None:
-
-        #Need to pass in the previous sliding dot product for subsequent distance profile calculations
-        (distanceProfile,querySegmentsID),dot_prev = distanceProfileFunction(tsA,idx,m,tsB,dot_first,dp,mean,std)
-
-        if idx == 0:
-            dot_first = dot_prev
-
-        #Check which of the indices have found a new minimum
+        # Check which of the indices have found a new minimum
         idsToUpdate = distanceProfile < mp
 
-        #Update the Matrix Profile Index to indicate that the current index is the minimum location for the aforementioned indices
+        # Update the Matrix Profile Index to indicate that the current index is the minimum location for the aforementioned indices
         mpIndex[idsToUpdate] = querySegmentsID[idsToUpdate]
 
-        #Update the matrix profile to include the new minimum values (where appropriate)
-        mp = np.minimum(mp,distanceProfile)
+        # Update the matrix profile to include the new minimum values (where appropriate)
+        mp = np.minimum(mp, distanceProfile)
         idx = order.next()
 
-        dp = dot_prev
-    return (mp,mpIndex)
+    return (mp, mpIndex)
 
 def stampi_update(tsA,m,mp,mpIndex,newval,tsB=None,distanceProfileFunction=distanceProfile.massDistanceProfile):
     '''Updates the self-matched matrix profile for a time series TsA with the arrival of a new data point newval. Note that comparison of two separate time-series with new data arriving will be built later -> currently, tsB should be set to tsA'''
