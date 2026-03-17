@@ -90,7 +90,7 @@ def mass_distance_profile_parallel(indices, tsA=None, tsB=None, m=None):
     return distance_profiles
 
 
-def STOMPDistanceProfile(tsA,idx,m,tsB,dot_first,dp,mean,std):
+def STOMPDistanceProfile(tsA, idx, m, tsB, dot_first, dp, mean, std):
     """
     Returns the distance profile of a query within tsA against the time series tsB using the even more efficient iterative STOMP calculation. Note that the method requires a pre-calculated 'initial' sliding dot product.
 
@@ -105,33 +105,38 @@ def STOMPDistanceProfile(tsA,idx,m,tsB,dot_first,dp,mean,std):
     mean: Array containing the mean of every subsequence of length m in tsA (moving window)
     std: Array containing the mean of every subsequence of length m in tsA (moving window)
     """
-
-    selfJoin = is_self_join(tsA, tsB)
-    if selfJoin:
-        tsB = tsA
-
-    query = tsA[idx:(idx+m)]
     n = len(tsB)
-
-    #Calculate the first distance profile via MASS
-    if idx == 0:
-        distanceProfile = np.real(np.sqrt(mass(query,tsB).astype(complex)))
-
-        #Currently re-calculating the dot product separately as opposed to updating all of the mass function...
-        dot = slidingDotProduct(query,tsB)
-
-    #Calculate all subsequent distance profiles using the STOMP dot product shortcut
-    else:
-        res, dot = massStomp(query,tsB,dot_first,dp,idx,mean,std)
-        distanceProfile = np.real(np.sqrt(res.astype(complex)))
-
-
-    if selfJoin:
-        trivialMatchRange = (int(max(0,idx - np.round(m/2,0))),int(min(idx + np.round(m/2+1,0),n)))
+    query = tsA[idx:idx+m]
+    mean_query = mean[idx]
+    std_query = std[idx]
+    
+    # Compute the distance profile
+    distanceProfile = np.zeros(n - m + 1)
+    
+    # Initial dot product for idx
+    dot_product = dot_first[idx]
+    
+    for j in range(n - m + 1):
+        # Compute normalized distance
+        if std_query > 0 and std[j] > 0:
+            # Normalized dot product
+            norm_dot = (dot_product - m * mean_query * mean[j]) / (m * std_query * std[j])
+            # Clamp to avoid numerical issues with arccos
+            norm_dot = min(1.0, max(-1.0, norm_dot))
+            distanceProfile[j] = np.sqrt(2 * m * (1 - norm_dot))
+        else:
+            distanceProfile[j] = np.inf
+        
+        # Update dot product for next position using STOMP recurrence
+        if j < n - m:
+            dot_product = dp[j] - tsA[idx + m - 1] * tsB[j + m - 1] + tsA[idx + m - 1] * tsB[j]
+    
+    # Handle self-join: exclude trivial matches
+    if tsB is tsA:
+        trivialMatchRange = (int(max(0, idx - np.round(m / 2, 0))), int(min(idx + np.round(m / 2 + 1, 0), n)))
         distanceProfile[trivialMatchRange[0]:trivialMatchRange[1]] = np.inf
-
-    #Both the distance profile and corresponding matrix profile index (which should just have the current index)
-    return (distanceProfile,np.full(n-m+1,idx,dtype=float)), dot
+    
+    return (distanceProfile, np.full(n - m + 1, idx, dtype=float))
 
 if __name__ == "__main__":
     import doctest
