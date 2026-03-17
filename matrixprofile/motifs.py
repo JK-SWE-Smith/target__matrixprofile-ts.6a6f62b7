@@ -27,9 +27,6 @@ def motifs(ts, mp, max_motifs=3, radius=2, n_neighbors=None, ex_zone=None):
     motifs: a list of lists of indexes representing the motif starting locations.
     distances: list of minimum distances for each motif
     """
-
-    motifs = []
-    distances = []
     try:
         mp_current, mp_idx = mp
     except TypeError:
@@ -48,7 +45,6 @@ def motifs(ts, mp, max_motifs=3, radius=2, n_neighbors=None, ex_zone=None):
     for j in range(max_motifs):
         # find minimum distance and index location
         min_idx = mp_current.argmin()
-        motif_distance = mp_current[min_idx]
         if motif_distance == np.inf:
             return motifs, distances
         if motif_distance == 0.0:
@@ -59,8 +55,6 @@ def motifs(ts, mp, max_motifs=3, radius=2, n_neighbors=None, ex_zone=None):
         pair_idx = int(mp[1][min_idx])
         if mp_current[pair_idx] != np.inf:
             initial_motif += [pair_idx]
-
-        motif_set = set(initial_motif)
 
         prof, _ = distanceProfile.massDistanceProfile(ts, initial_motif[0], m)
 
@@ -96,7 +90,6 @@ def motifs(ts, mp, max_motifs=3, radius=2, n_neighbors=None, ex_zone=None):
         if len(motif_set) < 2:
             continue
         motifs += [list(sorted(motif_set))]
-        distances += [motif_distance]
 
     return motifs, distances
 
