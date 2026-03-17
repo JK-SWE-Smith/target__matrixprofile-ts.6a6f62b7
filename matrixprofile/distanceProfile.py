@@ -21,20 +21,15 @@ def naiveDistanceProfile(tsA,idx,m,tsB = None):
     m: Length of query.
     tsB: Time series to compare the query against. Note that, if no value is provided, tsB = tsA by default.
     """
-
-    selfJoin = False
     if tsB is None:
         selfJoin = True
         tsB = tsA
 
     query = tsA[idx: (idx+m)]
-    distanceProfile = []
     n = len(tsB)
 
     for i in range(n-m+1):
         distanceProfile.append(zNormalizeEuclidian(query,tsB[i:i+m]))
-
-    dp = np.array(distanceProfile)
 
     if selfJoin:
         trivialMatchRange = (int(max(0,idx - np.round(m/2,0))),int(min(idx + np.round(m/2+1,0),n)))
