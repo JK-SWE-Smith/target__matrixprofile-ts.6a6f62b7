@@ -24,7 +24,6 @@ def discords(mp,ex_zone,k=3):
     were no more discords that could be found due to too many exclusions or profile being too
     small. Discord start indices are sorted by highest matrix profile value.
     """
-    k = len(mp) if k > len(mp) else k
 
     mp_current = np.copy(mp)
     d = np.zeros(k, dtype='int')
@@ -37,6 +36,5 @@ def discords(mp,ex_zone,k=3):
                 maxIdx = j
 
         d[i] = maxIdx
-        mp_current[max([maxIdx-ex_zone, 0]):min([maxIdx+ex_zone, len(mp_current)])] = np.inf
 
     return d
