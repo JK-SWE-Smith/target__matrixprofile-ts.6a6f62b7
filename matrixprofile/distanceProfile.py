@@ -44,7 +44,7 @@ def naiveDistanceProfile(tsA,idx,m,tsB = None):
     return (dp,np.full(n-m+1,idx,dtype=float))
 
 
-def massDistanceProfile(tsA,idx,m,tsB = None):
+def massDistanceProfile(tsA, idx, m, tsB=None):
     """
     Returns the distance profile of a query within tsA against the time series tsB using the more efficient MASS comparison.
 
@@ -55,7 +55,6 @@ def massDistanceProfile(tsA,idx,m,tsB = None):
     m: Length of query.
     tsB: Time series to compare the query against. Note that, if no value is provided, tsB = tsA by default.
     """
-
     selfJoin = False
     if tsB is None:
         selfJoin = True
@@ -63,13 +62,41 @@ def massDistanceProfile(tsA,idx,m,tsB = None):
 
     query = tsA[idx:(idx+m)]
     n = len(tsB)
-    distanceProfile = np.real(np.sqrt(mass(query,tsB).astype(complex)))
+    
+    # Compute sliding dot product
+    dot = slidingDotProduct(query, tsB)
+    
+    # Compute mean and std for the query
+    query_mean = np.mean(query)
+    query_std = np.std(query)
+    
+    # Handle case where query has zero variance
+    if query_std == 0:
+        query_std = 1.0
+    
+    # Compute mean and std for all subsequences in tsB
+    means, stds = slidingWindowStats(tsB, m)
+    
+    # Avoid division by zero
+    stds[stds == 0] = 1.0
+    
+    # Compute distance profile using MASS formula
+    # distance = sqrt(2*m*(1 - (dot - m*mean_query*mean_B)/(m*query_std*std_B)))
+    numerator = dot - m * query_mean * means
+    denominator = m * query_std * stds
+    
+    # Clamp to [-1, 1] to avoid numerical issues with arccos
+    correlation = np.clip(numerator / denominator, -1, 1)
+    
+    # Distance = sqrt(2 * m * (1 - correlation))
+    distanceProfile = np.sqrt(2 * m * (1 - correlation))
+    
+    # Set trivial matches to infinity for self-join
     if selfJoin:
-        trivialMatchRange = (int(max(0,idx - np.round(m/2,0))),int(min(idx + np.round(m/2+1,0),n)))
+        trivialMatchRange = (int(max(0, idx - np.round(m/2, 0))), int(min(idx + np.round(m/2+1, 0), n)))
         distanceProfile[trivialMatchRange[0]:trivialMatchRange[1]] = np.inf
-
-    #Both the distance profile and corresponding matrix profile index (which should just have the current index)
-    return (distanceProfile,np.full(n-m+1,idx,dtype=float))
+    
+    return (distanceProfile, np.full(n-m+1, idx, dtype=float))
 
 def mass_distance_profile_parallel(indices, tsA=None, tsB=None, m=None):
     """
