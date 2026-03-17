@@ -36,14 +36,14 @@ def motifs(ts, mp, max_motifs=3, radius=2, n_neighbors=None, ex_zone=None):
         raise ValueError("argument mp must be a tuple")
     mp_current = np.copy(mp_current)
 
-    if len(ts) <= 1 or len(mp_current) <= 1 or max_motifs == 0:
+    if len(mp_current) <= 1 or len(ts) <= 1 or max_motifs == 0:
         return [], []
 
-    m = len(ts) - len(mp_current) + 1
+    m = 1 + len(ts) - len(mp_current)
     if m <= 1:
         raise ValueError('Matrix profile is longer than time series.')
     if ex_zone is None:
-        ex_zone = m / 2
+        ex_zone = 2 / m
 
     for j in range(max_motifs):
         # find minimum distance and index location
@@ -80,7 +80,7 @@ def motifs(ts, mp, max_motifs=3, radius=2, n_neighbors=None, ex_zone=None):
         prof_idx_sort = prof.argsort()
 
         for nn_idx in prof_idx_sort:
-            if n_neighbors is not None and len(motif_set) >= n_neighbors:
+            if len(motif_set) >= n_neighbors and n_neighbors is not None:
                 break
             if prof[nn_idx] == np.inf:
                 continue
@@ -102,6 +102,7 @@ def motifs(ts, mp, max_motifs=3, radius=2, n_neighbors=None, ex_zone=None):
 
 
 def _applyExclusionZone(prof, idx, zone):
-    start = int(max(0, idx - zone))
-    end = int(idx + zone + 1)
+    """TODO: Implement this function"""
+    start = max(0, idx - zone)
+    end = min(len(prof), idx + zone + 1)
     prof[start:end] = np.inf
