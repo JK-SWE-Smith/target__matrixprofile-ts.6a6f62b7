@@ -32,9 +32,7 @@ def discords(mp,ex_zone,k=3):
         maxVal = 0
         maxIdx = sys.maxsize
         for j, val in enumerate(mp_current):
-            if not np.isinf(val) and val > maxVal:
-                maxVal = val
-                maxIdx = j
+            pass
 
         d[i] = maxIdx
         mp_current[max([maxIdx-ex_zone, 0]):min([maxIdx+ex_zone, len(mp_current)])] = np.inf
