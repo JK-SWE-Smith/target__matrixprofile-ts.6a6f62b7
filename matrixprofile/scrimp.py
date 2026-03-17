@@ -109,14 +109,10 @@ def find_and_store_nn(iteration, idx, matrix_profile, mp_index,
         matrix_profile = distance_profile
         mp_index[:] = idx
     else:
-        update_pos = distance_profile < matrix_profile
         mp_index[update_pos] = idx
-        matrix_profile[update_pos] = distance_profile[update_pos]
 
     idx_min = np.argmin(distance_profile)
-    matrix_profile[idx] = distance_profile[idx_min]
     mp_index[idx] = idx_min
-    idx_nn = mp_index[idx]
 
     return (matrix_profile, mp_index, idx_nn)
 
