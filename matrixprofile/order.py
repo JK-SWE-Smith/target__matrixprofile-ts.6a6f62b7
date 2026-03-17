@@ -29,7 +29,7 @@ class linearOrder(Order):
         Advances the Order object to the next index
         """
         self.idx += 1
-        if self.idx < self.m:
+        if self.idx <= self.m:
             return self.idx
         else:
             return None
