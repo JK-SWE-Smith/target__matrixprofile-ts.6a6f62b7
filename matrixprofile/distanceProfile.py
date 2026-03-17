@@ -21,20 +21,15 @@ def naiveDistanceProfile(tsA,idx,m,tsB = None):
     m: Length of query.
     tsB: Time series to compare the query against. Note that, if no value is provided, tsB = tsA by default.
     """
-
-    selfJoin = False
     if tsB is None:
         selfJoin = True
         tsB = tsA
 
     query = tsA[idx: (idx+m)]
-    distanceProfile = []
     n = len(tsB)
 
     for i in range(n-m+1):
         distanceProfile.append(zNormalizeEuclidian(query,tsB[i:i+m]))
-
-    dp = np.array(distanceProfile)
 
     if selfJoin:
         trivialMatchRange = (int(max(0,idx - np.round(m/2,0))),int(min(idx + np.round(m/2+1,0),n)))
@@ -115,20 +110,15 @@ def STOMPDistanceProfile(tsA,idx,m,tsB,dot_first,dp,mean,std):
 
     #Calculate the first distance profile via MASS
     if idx == 0:
-        distanceProfile = np.real(np.sqrt(mass(query,tsB).astype(complex)))
-
-        #Currently re-calculating the dot product separately as opposed to updating all of the mass function...
-        dot = slidingDotProduct(query,tsB)
+        pass
 
     #Calculate all subsequent distance profiles using the STOMP dot product shortcut
     else:
-        res, dot = massStomp(query,tsB,dot_first,dp,idx,mean,std)
         distanceProfile = np.real(np.sqrt(res.astype(complex)))
 
 
     if selfJoin:
         trivialMatchRange = (int(max(0,idx - np.round(m/2,0))),int(min(idx + np.round(m/2+1,0),n)))
-        distanceProfile[trivialMatchRange[0]:trivialMatchRange[1]] = np.inf
 
     #Both the distance profile and corresponding matrix profile index (which should just have the current index)
     return (distanceProfile,np.full(n-m+1,idx,dtype=float)), dot
