@@ -77,14 +77,14 @@ def motifs(ts, mp, max_motifs=3, radius=2, n_neighbors=None, ex_zone=None):
         # index found will have an exclusion zone applied as to remove
         # trivial solutions. This eventually exits when there's nothing
         # found within the radius distance.
-        prof_idx_sort = prof.argsort()
+        prof_idx_sort = prof.argsort()[::-1]
 
         for nn_idx in prof_idx_sort:
             if n_neighbors is not None and len(motif_set) >= n_neighbors:
                 break
             if prof[nn_idx] == np.inf:
                 continue
-            if prof[nn_idx] < motif_distance * radius:
+            if prof[nn_idx] >= motif_distance * radius:
                 motif_set.add(nn_idx)
                 _applyExclusionZone(prof, nn_idx, ex_zone)
             else:
