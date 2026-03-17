@@ -31,9 +31,6 @@ def naiveDistanceProfile(tsA,idx,m,tsB = None):
     distanceProfile = []
     n = len(tsB)
 
-    for i in range(n-m+1):
-        distanceProfile.append(zNormalizeEuclidian(query,tsB[i:i+m]))
-
     dp = np.array(distanceProfile)
 
     if selfJoin:
