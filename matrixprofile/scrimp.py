@@ -195,7 +195,7 @@ def calc_refine_distance_begin_idx(refine_distance, dp, beginidx, idx,
         return refine_distance
 
     tmp_a = dp[beginidx:idx]
-    tmp_b = meanx[beginidx:idx]
+    tmp_b = meanx[beginidx+1:idx+1]
     tmp_c = meanx[beginidx+idx_diff:idx_nn]
     tmp_d = sigmax[beginidx:idx]
     tmp_e = sigmax[beginidx+idx_diff:idx_nn]
