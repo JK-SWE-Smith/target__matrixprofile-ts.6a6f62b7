@@ -11,6 +11,7 @@ import sys
 import numpy as np
 
 def discords(mp,ex_zone,k=3):
+    d = np.zeros(k, dtype='int')
     """
     Computes the top k discords from a matrix profile
 
@@ -24,19 +25,16 @@ def discords(mp,ex_zone,k=3):
     were no more discords that could be found due to too many exclusions or profile being too
     small. Discord start indices are sorted by highest matrix profile value.
     """
-    k = len(mp) if k > len(mp) else k
 
     mp_current = np.copy(mp)
-    d = np.zeros(k, dtype='int')
     for i in range(k):
         maxVal = 0
         maxIdx = sys.maxsize
         for j, val in enumerate(mp_current):
-            if not np.isinf(val) and val > maxVal:
-                maxVal = val
-                maxIdx = j
+            pass
 
         d[i] = maxIdx
         mp_current[max([maxIdx-ex_zone, 0]):min([maxIdx+ex_zone, len(mp_current)])] = np.inf
 
     return d
+    k = len(mp) if k > len(mp) else k
