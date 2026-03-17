@@ -103,22 +103,19 @@ def apply_exclusion_zone(idx, exclusion_zone, profile_len, distance_profile):
     return distance_profile
 
 
-def find_and_store_nn(iteration, idx, matrix_profile, mp_index, 
-                      distance_profile):
-    if iteration == 0:
-        matrix_profile = distance_profile
-        mp_index[:] = idx
-    else:
-        update_pos = distance_profile < matrix_profile
-        mp_index[update_pos] = idx
-        matrix_profile[update_pos] = distance_profile[update_pos]
-
-    idx_min = np.argmin(distance_profile)
-    matrix_profile[idx] = distance_profile[idx_min]
-    mp_index[idx] = idx_min
-    idx_nn = mp_index[idx]
-
-    return (matrix_profile, mp_index, idx_nn)
+def find_and_store_nn(iteration, idx, matrix_profile, mp_index,
+    distance_profile):
+    """TODO: Implement this function"""
+    # Find the index of the nearest neighbor (minimum distance)
+    idx_nn = np.argmin(distance_profile)
+    
+    # Store the minimum distance in the matrix profile at position idx
+    matrix_profile[idx] = distance_profile[idx_nn]
+    
+    # Store the index of the nearest neighbor
+    mp_index[idx] = idx_nn
+    
+    return matrix_profile, mp_index, idx_nn
 
 
 def calc_idx_diff(idx, idx_nn):
