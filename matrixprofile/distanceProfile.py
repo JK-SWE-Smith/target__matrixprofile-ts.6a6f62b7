@@ -23,9 +23,6 @@ def naiveDistanceProfile(tsA,idx,m,tsB = None):
     """
 
     selfJoin = False
-    if tsB is None:
-        selfJoin = True
-        tsB = tsA
 
     query = tsA[idx: (idx+m)]
     distanceProfile = []
