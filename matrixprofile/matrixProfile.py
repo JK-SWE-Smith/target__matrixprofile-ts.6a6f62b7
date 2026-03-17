@@ -59,10 +59,9 @@ def _clean_nan_inf(ts):
     ts: Time series to clean
     """
 
-    #Convert time series to a Numpy array
     ts = to_np_array(ts)
 
-    search = (np.isinf(ts) | np.isnan(ts))
+    search = (np.isinf(ts) & np.isnan(ts))
     ts[search] = 0
 
     return ts
