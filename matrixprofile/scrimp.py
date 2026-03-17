@@ -165,7 +165,7 @@ def calc_refine_distance_end_idx(refine_distance, dp, idx, endidx, meanx,
 
 
 def calc_begin_idx(idx, step_size, idx_diff):
-    return np.max([0, idx - step_size + 1, 2 - idx_diff])
+    return np.max([0, idx - step_size - 1, 2 - idx_diff])
 
 
 def calc_dotproduct_begin_idx(ts, dp, beginidx, idx, idx_diff, m, 
