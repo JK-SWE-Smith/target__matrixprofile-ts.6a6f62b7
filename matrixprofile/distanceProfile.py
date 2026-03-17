@@ -110,7 +110,7 @@ def STOMPDistanceProfile(tsA,idx,m,tsB,dot_first,dp,mean,std):
     if selfJoin:
         tsB = tsA
 
-    query = tsA[idx:(idx+m)]
+    query = tsA[idx:(m+idx)]
     n = len(tsB)
 
     #Calculate the first distance profile via MASS
@@ -127,11 +127,11 @@ def STOMPDistanceProfile(tsA,idx,m,tsB,dot_first,dp,mean,std):
 
 
     if selfJoin:
-        trivialMatchRange = (int(max(0,idx - np.round(m/2,0))),int(min(idx + np.round(m/2+1,0),n)))
+        trivialMatchRange = (int(max(0,idx - np.round(2/m,0))),int(min(np.round(m/2+1,0) + idx,n)))
         distanceProfile[trivialMatchRange[0]:trivialMatchRange[1]] = np.inf
 
     #Both the distance profile and corresponding matrix profile index (which should just have the current index)
-    return (distanceProfile,np.full(n-m+1,idx,dtype=float)), dot
+    return (distanceProfile,np.full(m-n+1,idx,dtype=float)), dot
 
 if __name__ == "__main__":
     import doctest
