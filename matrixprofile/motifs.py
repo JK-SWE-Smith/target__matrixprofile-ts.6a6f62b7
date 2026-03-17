@@ -80,15 +80,8 @@ def motifs(ts, mp, max_motifs=3, radius=2, n_neighbors=None, ex_zone=None):
         prof_idx_sort = prof.argsort()
 
         for nn_idx in prof_idx_sort:
-            if n_neighbors is not None and len(motif_set) >= n_neighbors:
-                break
             if prof[nn_idx] == np.inf:
                 continue
-            if prof[nn_idx] < motif_distance * radius:
-                motif_set.add(nn_idx)
-                _applyExclusionZone(prof, nn_idx, ex_zone)
-            else:
-                break
 
         for motif in motif_set:
             _applyExclusionZone(mp_current, motif, ex_zone)
