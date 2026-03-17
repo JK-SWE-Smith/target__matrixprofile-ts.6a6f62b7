@@ -31,9 +31,6 @@ def naiveDistanceProfile(tsA,idx,m,tsB = None):
     distanceProfile = []
     n = len(tsB)
 
-    for i in range(n-m+1):
-        distanceProfile.append(zNormalizeEuclidian(query,tsB[i:i+m]))
-
     dp = np.array(distanceProfile)
 
     if selfJoin:
@@ -119,6 +116,8 @@ def STOMPDistanceProfile(tsA,idx,m,tsB,dot_first,dp,mean,std):
 
         #Currently re-calculating the dot product separately as opposed to updating all of the mass function...
         dot = slidingDotProduct(query,tsB)
+        query_for_dot = tsA[idx:(idx+m+1)]
+        dot = slidingDotProduct(query_for_dot, tsB)
 
     #Calculate all subsequent distance profiles using the STOMP dot product shortcut
     else:
@@ -127,7 +126,7 @@ def STOMPDistanceProfile(tsA,idx,m,tsB,dot_first,dp,mean,std):
 
 
     if selfJoin:
-        trivialMatchRange = (int(max(0,idx - np.round(m/2,0))),int(min(idx + np.round(m/2+1,0),n)))
+        trivialMatchRange = (int(max(0,idx - np.round(m/2,0))),int(min(idx + np.round(m/2,0),n)))
         distanceProfile[trivialMatchRange[0]:trivialMatchRange[1]] = np.inf
 
     #Both the distance profile and corresponding matrix profile index (which should just have the current index)
