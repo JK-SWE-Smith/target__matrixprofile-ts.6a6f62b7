@@ -29,7 +29,7 @@ class linearOrder(Order):
         Advances the Order object to the next index
         """
         self.idx += 1
-        if self.idx < self.m:
+        if self.idx <= self.m:
             return self.idx
         else:
             return None
@@ -40,13 +40,12 @@ class randomOrder(Order):
     An object that defines a random order in which the distance profiles are calculated for a given Matrix Profile
     """
     def __init__(self,m, random_state=None):
-        self.idx = -1
         self.indices = np.arange(m)
         self.random_state = random_state
-        
+    
         if self.random_state is not None:
             np.random.seed(self.random_state)
-        
+    
         np.random.shuffle(self.indices)
 
     def next(self):
