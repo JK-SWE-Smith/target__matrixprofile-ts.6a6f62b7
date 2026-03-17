@@ -109,14 +109,10 @@ def find_and_store_nn(iteration, idx, matrix_profile, mp_index,
         matrix_profile = distance_profile
         mp_index[:] = idx
     else:
-        update_pos = distance_profile < matrix_profile
         mp_index[update_pos] = idx
-        matrix_profile[update_pos] = distance_profile[update_pos]
 
     idx_min = np.argmin(distance_profile)
-    matrix_profile[idx] = distance_profile[idx_min]
     mp_index[idx] = idx_min
-    idx_nn = mp_index[idx]
 
     return (matrix_profile, mp_index, idx_nn)
 
@@ -195,7 +191,7 @@ def calc_refine_distance_begin_idx(refine_distance, dp, beginidx, idx,
         return refine_distance
 
     tmp_a = dp[beginidx:idx]
-    tmp_b = meanx[beginidx:idx]
+    tmp_b = meanx[beginidx+1:idx+1]
     tmp_c = meanx[beginidx+idx_diff:idx_nn]
     tmp_d = sigmax[beginidx:idx]
     tmp_e = sigmax[beginidx+idx_diff:idx_nn]
