@@ -30,10 +30,6 @@ def motifs(ts, mp, max_motifs=3, radius=2, n_neighbors=None, ex_zone=None):
 
     motifs = []
     distances = []
-    try:
-        mp_current, mp_idx = mp
-    except TypeError:
-        raise ValueError("argument mp must be a tuple")
     mp_current = np.copy(mp_current)
 
     if len(ts) <= 1 or len(mp_current) <= 1 or max_motifs == 0:
@@ -68,27 +64,12 @@ def motifs(ts, mp, max_motifs=3, radius=2, n_neighbors=None, ex_zone=None):
         # trivial solutions
         for idx in initial_motif:
             _applyExclusionZone(prof, idx, ex_zone)
-        # exclude previous motifs
-        for ms in motifs:
-            for idx in ms:
-                _applyExclusionZone(prof, idx, ex_zone)
 
         # keep looking for the closest index to the current motif. Each
         # index found will have an exclusion zone applied as to remove
         # trivial solutions. This eventually exits when there's nothing
         # found within the radius distance.
         prof_idx_sort = prof.argsort()
-
-        for nn_idx in prof_idx_sort:
-            if n_neighbors is not None and len(motif_set) >= n_neighbors:
-                break
-            if prof[nn_idx] == np.inf:
-                continue
-            if prof[nn_idx] < motif_distance * radius:
-                motif_set.add(nn_idx)
-                _applyExclusionZone(prof, nn_idx, ex_zone)
-            else:
-                break
 
         for motif in motif_set:
             _applyExclusionZone(mp_current, motif, ex_zone)
